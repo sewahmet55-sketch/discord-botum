@@ -1,3 +1,15 @@
+const AYARLAR = {
+    kayitKanalID: '1582834787977265366',
+    genelSohbetID: '1578089378411188412',
+    kayitsizRolID: '1582836798210572348',
+    uyeRolID: '1578089377282662490',
+    sunucuTagi: 'TROY',
+    durumMetni: 'discord.gg/troy',
+    reklamEngel: true,
+    kufurEngel: true
+};
+
+
 const express = require('express');
 const { 
     Client, 
