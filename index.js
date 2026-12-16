@@ -203,6 +203,6 @@ client.on('messageCreate', async (message) => {
         message.channel.send({ embeds: [helpEmbed] });
     }
 });
-
+ client.login(TOKEN);
 
 
