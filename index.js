@@ -36,8 +36,6 @@ const client = new Client({
 const PREFIX = '!';
 const TOKEN = process.env.TOKEN;
 
-};
-
 const YASAKLI_KELIMELER = ['küfür1', 'küfür2'];
 const mesajVerisi = new Map();
 const sesVerisi = new Map();
