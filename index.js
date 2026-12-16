@@ -204,6 +204,5 @@ client.on('messageCreate', async (message) => {
     }
 });
 
-client.login('MTU4MjgyNDI0MzU5NzU0OTY4OQ.G2wOda.v_XvNaJa0utIQkbBhos_e4NXWZVYaMwyA_ofwQ');
 
 
