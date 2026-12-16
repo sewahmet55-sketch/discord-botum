@@ -36,15 +36,6 @@ const client = new Client({
 const PREFIX = '!';
 const TOKEN = process.env.TOKEN;
 
-const AYARLAR = {
-    kayitKanalID: 'KAYIT_KANAL_ID',
-    genelSohbetID: 'GENEL_SOHBET_ID',
-    kayitsizRolID: 'KAYITSIZ_ROL_ID',
-    uyeRolID: 'UYE_ROL_ID',
-    sunucuTagi: 'TAGINIZ',
-    durumMetni: 'discord.gg/sunucunuz',
-    reklamEngel: true,
-    kufurEngel: true
 };
 
 const YASAKLI_KELIMELER = ['küfür1', 'küfür2'];
