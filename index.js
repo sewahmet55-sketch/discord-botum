@@ -33,7 +33,7 @@ const TOKEN = process.env.TOKEN;
 
 const AYARLAR = {
     kayitKanalID: '1582834787977265366',
-    genelSohbetID: 'GENEL_SOHBET_ID',
+    genelSohbetID: '1578089378411188412',
     kayitsizRolID: '1582836798210572348',
     uyeRolID: '1578089377282662490',
     sunucuTagi: 'TAGINIZ',
@@ -49,12 +49,59 @@ const sesVerisi = new Map();
 const sesGirisZamani = new Map();
 const uyarilar = new Map();
 
-client.once('ready', () => {
+// TÜM KANALLARI VE ROLLERİ OTOMATİK AYARLAYAN SİSTEM
+async function izinleriOtomatikAyarla(guild) {
+    try {
+        await guild.roles.everyone.setPermissions(
+            guild.roles.everyone.permissions.remove(PermissionsBitField.Flags.ViewChannel)
+        ).catch(() => {});
+
+        const uyeRol = guild.roles.cache.get(AYARLAR.uyeRolID);
+        if (uyeRol) {
+            await uyeRol.setPermissions(
+                uyeRol.permissions.add(PermissionsBitField.Flags.ViewChannel)
+            ).catch(() => {});
+        }
+
+        for (const [, channel] of guild.channels.cache) {
+            if (channel.id === AYARLAR.kayitKanalID) {
+                await channel.permissionOverwrites.edit(guild.roles.everyone, {
+                    ViewChannel: true,
+                    SendMessages: true
+                }).catch(() => {});
+                if (uyeRol) {
+                    await channel.permissionOverwrites.edit(uyeRol, { ViewChannel: false }).catch(() => {});
+                }
+            } else {
+                await channel.permissionOverwrites.edit(guild.roles.everyone, { ViewChannel: false }).catch(() => {});
+                if (AYARLAR.kayitsizRolID && AYARLAR.kayitsizRolID !== 'KAYITSIZ_ROL_ID') {
+                    await channel.permissionOverwrites.edit(AYARLAR.kayitsizRolID, { ViewChannel: false }).catch(() => {});
+                }
+                if (uyeRol) {
+                    await channel.permissionOverwrites.edit(uyeRol, { ViewChannel: true }).catch(() => {});
+                }
+            }
+        }
+        console.log(`${guild.name} izinleri otomatik ayarlandı!`);
+    } catch (err) {
+        console.log('İzin hatası:', err.message);
+    }
+}
+
+client.once('ready', async () => {
     console.log(`${client.user.tag} başarıyla giriş yaptı!`);
     client.user.setActivity('!kayıt | !yardım');
+
+    for (const [, guild] of client.guilds.cache) {
+        await izinleriOtomatikAyarla(guild);
+    }
 });
 
-// SUNUCUYA YENİ KATILANA 1 KEZ ÖZEL MESAJ (DM) VE OTO-ROL
+client.on('channelCreate', async (channel) => {
+    if (channel.guild) {
+        await izinleriOtomatikAyarla(channel.guild);
+    }
+});
 client.on('guildMemberAdd', async (member) => {
     const kayitsizRol = member.guild.roles.cache.get(AYARLAR.kayitsizRolID);
     if (kayitsizRol) await member.roles.add(kayitsizRol).catch(() => {});
@@ -149,7 +196,7 @@ client.on('messageCreate', async (message) => {
             message.reply('❌ Kayıt sırasında hata oluştu. Botun rolünün üye rolünden yukarıda olduğundan emin olun.');
         }
     }
-   else if (command === 'sıralama' || command === 'top') {
+    else if (command === 'sıralama' || command === 'top') {
         const topMesaj = [...mesajVerisi.entries()]
             .sort((a, b) => b[1] - a[1])
             .slice(0, 5)
@@ -238,7 +285,7 @@ client.on('messageCreate', async (message) => {
     else if (command === 'oylama') {
         if (!message.member.permissions.has(PermissionsBitField.Flags.ManageMessages)) return message.reply('❌ Yetkiniz yok.');
         const soru = args.join(' ');
-        if (!soru) return message.reply('⚠️ Oylama sorusunu yazın. Örnek: `!oylama Turnuva yapılsın mı?`');
+        if (!soru) return message.reply('⚠️ Oylama sorusunu yazın.');
         await message.delete().catch(() => {});
         const oyEmbed = new EmbedBuilder()
             .setColor('#f39c12')
@@ -259,7 +306,7 @@ client.on('messageCreate', async (message) => {
         const cekilisEmbed = new EmbedBuilder()
             .setColor('#e91e63')
             .setTitle('🎉 ÇEKİLİŞ BAŞLADI!')
-            .setDescription(`**Ödül:** ${odul}\n**Süre:** ${dakika} dakika\n\nKatılmak için aşağıdaki 🎉 tepkisine tıklayın!`)
+            .setDescription(`**Ödül:** ${odul}\n**Süre:** ${dakika} dakika\n\nKatılmak için 🎉 tepkisine tıklayın!`)
             .setTimestamp(Date.now() + dakika * 60000);
 
         const cMsg = await message.channel.send({ embeds: [cekilisEmbed] });
@@ -272,7 +319,7 @@ client.on('messageCreate', async (message) => {
             const kullanicilar = await tepki.users.fetch();
             const adaylar = kullanicilar.filter(u => !u.bot);
 
-            if (adaylar.size === 0) return message.channel.send('❌ Çekilişe kimse katılmadığı için iptal edildi.');
+            if (adaylar.size === 0) return message.channel.send('❌ Çekilişe kimse katılmadı.');
             const kazanan = adaylar.random();
             message.channel.send(`🎊 Tebrikler ${kazanan}! **${odul}** çekilişini kazandın!`);
         }, dakika * 60000);
@@ -369,51 +416,6 @@ client.on('messageCreate', async (message) => {
         message.channel.send('🔓 Kanal kilidi açıldı.');
     }
 
-    else if (command === 'kanalkurulum') {
-        if (!message.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
-            return message.reply('❌ Bu komutu sadece **Yönetici** yetkisine sahip kişiler kullanabilir.');
-        }
-
-        const bekle = await message.channel.send('⏳ Tüm kanallar rolü olmayanlara gizleniyor, lütfen bekleyin...');
-
-        try {
-            for (const [, channel] of message.guild.channels.cache) {
-                if (channel.id === AYARLAR.kayitKanalID) {
-                    await channel.permissionOverwrites.edit(message.guild.roles.everyone, {
-                        ViewChannel: true,
-                        SendMessages: true
-                    }).catch(() => {});
-
-                    if (AYARLAR.uyeRolID && AYARLAR.uyeRolID !== 'UYE_ROL_ID') {
-                        await channel.permissionOverwrites.edit(AYARLAR.uyeRolID, {
-                            ViewChannel: false
-                        }).catch(() => {});
-                    }
-                } else {
-                    await channel.permissionOverwrites.edit(message.guild.roles.everyone, {
-                        ViewChannel: false
-                    }).catch(() => {});
-
-                    if (AYARLAR.kayitsizRolID && AYARLAR.kayitsizRolID !== 'KAYITSIZ_ROL_ID') {
-                        await channel.permissionOverwrites.edit(AYARLAR.kayitsizRolID, {
-                            ViewChannel: false
-                        }).catch(() => {});
-                    }
-
-                    if (AYARLAR.uyeRolID && AYARLAR.uyeRolID !== 'UYE_ROL_ID') {
-                        await channel.permissionOverwrites.edit(AYARLAR.uyeRolID, {
-                            ViewChannel: true
-                        }).catch(() => {});
-                    }
-                }
-            }
-
-            await bekle.edit('✅ **Kurulum tamamlandı!** Artık rolü olmayan veya kayıtsız olan hiç kimse `#kayıt` kanalı dışındaki kanalları göremeyecek.');
-        } catch (err) {
-            await bekle.edit('❌ İzinler ayarlanırken bir hata oluştu. Botun rolünü en üste taşıdığınızdan emin olun.');
-        }
-    }
-
     else if (command === 'yavaşmod') {
         if (!message.member.permissions.has(PermissionsBitField.Flags.ManageChannels)) return;
         const sec = parseInt(args[0]);
@@ -438,6 +440,7 @@ client.on('messageCreate', async (message) => {
         await member.voice.setChannel(message.member.voice.channel);
         message.channel.send(`✅ **${member.user.tag}** yanınıza çekildi.`);
     }
+
     else if (command === 'yardım') {
         const anaEmbed = new EmbedBuilder()
             .setColor('#5865F2')
@@ -448,7 +451,7 @@ client.on('messageCreate', async (message) => {
             .setThumbnail(client.user.displayAvatarURL({ dynamic: true }))
             .setDescription(
                 `Merhaba ${message.author}! 👋 Sunucudaki tüm sistemleri yönetmek için aşağıdaki **renkli butonlara** tıklayarak komutları inceleyebilirsin.\n\n` +
-                `> 🛡️ **Aktif Sistemler:** Oto-Rol, Kayıt, Mesaj/Ses Sıralaması, Reklam & Küfür Koruması\n` +
+                `> 🛡️ **Aktif Sistemler:** Otomatik İzin & Kanal Kilidi, Oto-Rol, Kayıt, Sıralama, Reklam & Küfür Koruması\n` +
                 `> ⚡ **Durum:** \`7/24 Aktif\` • **Ön Ek:** \`${PREFIX}\``
             )
             .setImage(AYARLAR.bannerGif)
@@ -499,9 +502,9 @@ client.on('messageCreate', async (message) => {
                     .setColor('#3498db')
                     .setTitle('⚙️ Kanal & Ses Yönetimi')
                     .addFields(
-                        { name: '🔐 `!kanalkurulum`', value: 'Rolü olmayanlara tüm kanalları gizler, sadece kayıt kanalını açar.' },
                         { name: '🧹 `!sil <1-100>`', value: 'Belirtilen sayıda mesajı topluca siler.' },
                         { name: '🔒 `!kilitle` / 🔓 `!kilitaç`', value: 'Kanalı mesajlara kapatır veya tekrar açar.' },
+                        { name: '⏱️ `!yavaşmod <saniye>`', value: 'Kanala yavaş mod süresi ekler.' },
                         { name: '💥 `!nuke` / 🎙️ `!çek @üye`', value: 'Kanalı sıfırlar veya üyeyi ses odanıza çeker.' }
                     );
                 await i.update({ embeds: [e] });
