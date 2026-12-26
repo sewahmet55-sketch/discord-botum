@@ -236,6 +236,41 @@ client.on('interactionCreate', async (interaction) => {
         await channel.permissionOverwrites.edit(hedefRol, { SendMessages: true });
         interaction.reply('🔓 **Kanal kilidi açıldı!**');
     }
+    // ESKİ BOZUK KANAL İZİNLERİNİ TEMİZLEYİP ÜYELERE TÜM KANALLARI AÇAN KOMUT
+    else if (command === 'izinleritemizle') {
+        if (!message.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
+            return message.reply('❌ Bu komutu sadece Yöneticiler kullanabilir.');
+        }
+
+        const msg = await message.channel.send('⏳ Tüm kanallardaki eski gizleme izinleri temizleniyor, lütfen bekleyin...');
+        const uyeRol = message.guild.roles.cache.get(AYARLAR.uyeRolID);
+
+        for (const [, channel] of message.guild.channels.cache) {
+            if (channel.id === AYARLAR.kayitKanalID) {
+                // Kayıt kanalını kayıtsızlara açık, Üye rolüne kapalı tut
+                await channel.permissionOverwrites.set([
+                    { id: message.guild.roles.everyone.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
+                    ...(uyeRol ? [{ id: uyeRol.id, deny: [PermissionsBitField.Flags.ViewChannel] }] : [])
+                ]).catch(() => {});
+            } else {
+                // Diğer TÜM kanallardaki ve kategorilerdeki özel engelleri siler
+                await channel.permissionOverwrites.set([]).catch(() => {});
+            }
+        }
+
+        // @everyone görmeyi kapat, Üye rolü görmeyi aç
+        await message.guild.roles.everyone.setPermissions(
+            message.guild.roles.everyone.permissions.remove(PermissionsBitField.Flags.ViewChannel)
+        ).catch(() => {});
+
+        if (uyeRol) {
+            await uyeRol.setPermissions(
+                uyeRol.permissions.add([PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages, PermissionsBitField.Flags.Connect])
+            ).catch(() => {});
+        }
+
+        await msg.edit('✅ **Tamamlandı!** Kanallardaki eski kilitler silindi. Artık `Üye` rolüne sahip herkes istisnasız **tüm kanalları** görebilir!');
+    }
 
     else if (commandName === 'sil') {
         if (!member.permissions.has(PermissionsBitField.Flags.ManageMessages)) return interaction.reply({ content: '❌ Yetkiniz yok.', ephemeral: true });
