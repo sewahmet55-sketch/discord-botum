@@ -13,7 +13,7 @@ const {
 // ==================================================
 const TICKET_AYARLARI = {
     yetkiliRolID: '1586394201338282015',     // Ticketları görebilecek yetkili rolünün ID'si
-    kategoriID: '',                         // İsteğe bağlı: Ticketların açılacağı kategori ID (Boş kalabilir)
+    kategoriID: '1586394571003404298',                         // İsteğe bağlı: Ticketların açılacağı kategori ID (Boş kalabilir)
     panelGif: 'https://giphy.com',
     odaGif: 'https://giphy.com'
 };
