@@ -32,12 +32,12 @@ const PREFIX = '!';
 const TOKEN = process.env.TOKEN;
 
 const AYARLAR = {
-    kayitKanalID: 'KAYIT_KANAL_ID',
+    kayitKanalID: '1582834787977265366',
     genelSohbetID: 'GENEL_SOHBET_ID',
-    kayitsizRolID: 'KAYITSIZ_ROL_ID',
-    uyeRolID: 'UYE_ROL_ID',
+    kayitsizRolID: '1582836798210572348',
+    uyeRolID: '1578089377282662490',
     sunucuTagi: 'TAGINIZ',
-    durumMetni: 'discord.gg/sunucunuz',
+    durumMetni: 'discord.gg/troy',
     bannerGif: 'https://imgur.com',
     reklamEngel: true,
     kufurEngel: true
