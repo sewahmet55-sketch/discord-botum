@@ -503,4 +503,5 @@ function yardimButonDinleyici(mesaj, yazarId) {
     });
 }
 
+require('./ticket.js')(client);
 client.login(TOKEN);
