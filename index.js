@@ -32,12 +32,12 @@ const PREFIX = '!';
 const TOKEN = process.env.TOKEN;
 
 const AYARLAR = {
-    kayitKanalID: '1582834787977265366',
-    genelSohbetID: '1578089378411188412',
-    kayitsizRolID: '1582836798210572348',
-    uyeRolID: '1578089377282662490',
-    sunucuTagi: 'TROY',
-    durumMetni: 'discord.gg/troy',
+    kayitKanalID: 'KAYIT_KANAL_ID',
+    genelSohbetID: 'GENEL_SOHBET_ID',
+    kayitsizRolID: 'KAYITSIZ_ROL_ID',
+    uyeRolID: 'UYE_ROL_ID',
+    sunucuTagi: 'TAGINIZ',
+    durumMetni: 'discord.gg/sunucunuz',
     bannerGif: 'https://giphy.com',
     reklamEngel: true,
     kufurEngel: true
@@ -52,27 +52,32 @@ const uyarilar = new Map();
 client.once('ready', () => {
     console.log(`${client.user.tag} başarıyla giriş yaptı!`);
     client.user.setActivity('!kayıt | !yardım');
-
-    setInterval(() => {
-        const sohbet = client.channels.cache.get(AYARLAR.genelSohbetID);
-        if (sohbet) {
-            const hatirlatma = new EmbedBuilder()
-                .setColor('#f1c40f')
-                .setTitle('📌 Küçük Bir Hatırlatma!')
-                .setDescription(`Sunucumuza destek olmak için isminize **${AYARLAR.sunucuTagi}** tagımızı almayı, profil durumunuza **${AYARLAR.durumMetni}** yazmayı ve sunucu **Guild** rozetimizi kullanmayı unutmayın!`);
-            sohbet.send({ embeds: [hatirlatma] }).catch(() => {});
-        }
-    }, 45 * 60 * 1000);
 });
 
+// SUNUCUYA YENİ KATILANA 1 KEZ ÖZEL MESAJ (DM) VE OTO-ROL
 client.on('guildMemberAdd', async (member) => {
     const kayitsizRol = member.guild.roles.cache.get(AYARLAR.kayitsizRolID);
     if (kayitsizRol) await member.roles.add(kayitsizRol).catch(() => {});
 
     const kayitKanal = member.guild.channels.cache.get(AYARLAR.kayitKanalID);
     if (kayitKanal) {
-        kayitKanal.send(`👋 Hoş geldin ${member}! Sunucudaki kanalları görebilmek için lütfen buraya sadece **\`!kayıt\`** yaz.`);
+        kayitKanal.send(`👋 Hoş geldin ${member}! Kanalları görebilmek için lütfen buraya sadece **\`!kayıt\`** yaz.`);
     }
+
+    const dmEmbed = new EmbedBuilder()
+        .setColor('#5865F2')
+        .setTitle(`👋 ${member.guild.name} Sunucusuna Hoş Geldin!`)
+        .setDescription(
+            `Sunucumuza katıldığın için teşekkürler! Tüm kanalları açmak için <#${AYARLAR.kayitKanalID}> kanalına **\`!kayıt\`** yazman yeterli.\n\n` +
+            `📌 **Küçük Bir Hatırlatma:**\n` +
+            `• İsminin başına **${AYARLAR.sunucuTagi}** tagımızı almayı,\n` +
+            `• Profil durumuna **${AYARLAR.durumMetni}** eklemeyi,\n` +
+            `• Sunucu **Guild** rozetimizi kullanmayı unutma!`
+        )
+        .setThumbnail(member.guild.iconURL({ dynamic: true }))
+        .setTimestamp();
+
+    await member.send({ embeds: [dmEmbed] }).catch(() => {});
 });
 
 client.on('voiceStateUpdate', (oldState, newState) => {
