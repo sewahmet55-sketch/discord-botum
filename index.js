@@ -38,7 +38,7 @@ const AYARLAR = {
     uyeRolID: 'UYE_ROL_ID',
     sunucuTagi: 'TAGINIZ',
     durumMetni: 'discord.gg/sunucunuz',
-    bannerGif: 'https://giphy.com',
+    bannerGif: 'https://imgur.com',
     reklamEngel: true,
     kufurEngel: true
 };
@@ -149,7 +149,7 @@ client.on('messageCreate', async (message) => {
             message.reply('❌ Kayıt sırasında hata oluştu. Botun rolünün üye rolünden yukarıda olduğundan emin olun.');
         }
     }
-    else if (command === 'sıralama' || command === 'top') {
+h    else if (command === 'sıralama' || command === 'top') {
         const topMesaj = [...mesajVerisi.entries()]
             .sort((a, b) => b[1] - a[1])
             .slice(0, 5)
@@ -369,6 +369,51 @@ client.on('messageCreate', async (message) => {
         message.channel.send('🔓 Kanal kilidi açıldı.');
     }
 
+    else if (command === 'kanalkurulum') {
+        if (!message.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
+            return message.reply('❌ Bu komutu sadece **Yönetici** yetkisine sahip kişiler kullanabilir.');
+        }
+
+        const bekle = await message.channel.send('⏳ Tüm kanallar rolü olmayanlara gizleniyor, lütfen bekleyin...');
+
+        try {
+            for (const [, channel] of message.guild.channels.cache) {
+                if (channel.id === AYARLAR.kayitKanalID) {
+                    await channel.permissionOverwrites.edit(message.guild.roles.everyone, {
+                        ViewChannel: true,
+                        SendMessages: true
+                    }).catch(() => {});
+
+                    if (AYARLAR.uyeRolID && AYARLAR.uyeRolID !== 'UYE_ROL_ID') {
+                        await channel.permissionOverwrites.edit(AYARLAR.uyeRolID, {
+                            ViewChannel: false
+                        }).catch(() => {});
+                    }
+                } else {
+                    await channel.permissionOverwrites.edit(message.guild.roles.everyone, {
+                        ViewChannel: false
+                    }).catch(() => {});
+
+                    if (AYARLAR.kayitsizRolID && AYARLAR.kayitsizRolID !== 'KAYITSIZ_ROL_ID') {
+                        await channel.permissionOverwrites.edit(AYARLAR.kayitsizRolID, {
+                            ViewChannel: false
+                        }).catch(() => {});
+                    }
+
+                    if (AYARLAR.uyeRolID && AYARLAR.uyeRolID !== 'UYE_ROL_ID') {
+                        await channel.permissionOverwrites.edit(AYARLAR.uyeRolID, {
+                            ViewChannel: true
+                        }).catch(() => {});
+                    }
+                }
+            }
+
+            await bekle.edit('✅ **Kurulum tamamlandı!** Artık rolü olmayan veya kayıtsız olan hiç kimse `#kayıt` kanalı dışındaki kanalları göremeyecek.');
+        } catch (err) {
+            await bekle.edit('❌ İzinler ayarlanırken bir hata oluştu. Botun rolünü en üste taşıdığınızdan emin olun.');
+        }
+    }
+
     else if (command === 'yavaşmod') {
         if (!message.member.permissions.has(PermissionsBitField.Flags.ManageChannels)) return;
         const sec = parseInt(args[0]);
@@ -393,7 +438,6 @@ client.on('messageCreate', async (message) => {
         await member.voice.setChannel(message.member.voice.channel);
         message.channel.send(`✅ **${member.user.tag}** yanınıza çekildi.`);
     }
-
     else if (command === 'yardım') {
         const anaEmbed = new EmbedBuilder()
             .setColor('#5865F2')
@@ -455,9 +499,9 @@ client.on('messageCreate', async (message) => {
                     .setColor('#3498db')
                     .setTitle('⚙️ Kanal & Ses Yönetimi')
                     .addFields(
+                        { name: '🔐 `!kanalkurulum`', value: 'Rolü olmayanlara tüm kanalları gizler, sadece kayıt kanalını açar.' },
                         { name: '🧹 `!sil <1-100>`', value: 'Belirtilen sayıda mesajı topluca siler.' },
                         { name: '🔒 `!kilitle` / 🔓 `!kilitaç`', value: 'Kanalı mesajlara kapatır veya tekrar açar.' },
-                        { name: '⏱️ `!yavaşmod <saniye>`', value: 'Kanala yavaş mod süresi ekler.' },
                         { name: '💥 `!nuke` / 🎙️ `!çek @üye`', value: 'Kanalı sıfırlar veya üyeyi ses odanıza çeker.' }
                     );
                 await i.update({ embeds: [e] });
