@@ -50,47 +50,45 @@ const sesVerisi = new Map();
 const sesGirisZamani = new Map();
 const uyarilar = new Map();
 
-// TÜM KANALLARI VE ROLLERİ OTOMATİK AYARLAYAN SİSTEM
+// TÜM KANALLARI VE ROLLERİ TEMİZ ŞEKİLDE AYARLAYAN SİSTEM
 async function izinleriOtomatikAyarla(guild) {
     try {
         const uyeRol = guild.roles.cache.get(AYARLAR.uyeRolID);
-        const kayitsizRol = guild.roles.cache.get(AYARLAR.kayitsizRolID);
-
         if (!uyeRol) {
-            console.log('HATA: uyeRolID bulunamadı! ID numarasını kontrol edin.');
+            console.log('HATA: uyeRolID bulunamadı!');
             return;
         }
 
+        // 1. @everyone kanal görmeyi kapatır, Üye rolü açar (Böylece Üye rolü olan TÜM kanalları görür)
         await guild.roles.everyone.setPermissions(
             guild.roles.everyone.permissions.remove(PermissionsBitField.Flags.ViewChannel)
         ).catch(() => {});
 
         await uyeRol.setPermissions(
-            uyeRol.permissions.add([PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages, PermissionsBitField.Flags.Connect])
+            uyeRol.permissions.add([
+                PermissionsBitField.Flags.ViewChannel, 
+                PermissionsBitField.Flags.SendMessages, 
+                PermissionsBitField.Flags.Connect,
+                PermissionsBitField.Flags.Speak,
+                PermissionsBitField.Flags.ReadMessageHistory
+            ])
         ).catch(() => {});
 
-        for (const [, channel] of guild.channels.cache) {
-            if (channel.id === AYARLAR.kayitKanalID) {
-                await channel.permissionOverwrites.set([
-                    { id: guild.roles.everyone.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
-                    { id: uyeRol.id, deny: [PermissionsBitField.Flags.ViewChannel] }
-                ]).catch(() => {});
-            } else {
-                const izinListesi = [
-                    { id: guild.roles.everyone.id, deny: [PermissionsBitField.Flags.ViewChannel] },
-                    { id: uyeRol.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages, PermissionsBitField.Flags.Connect] }
-                ];
-                if (kayitsizRol) {
-                    izinListesi.push({ id: kayitsizRol.id, deny: [PermissionsBitField.Flags.ViewChannel] });
-                }
-                await channel.permissionOverwrites.set(izinListesi).catch(() => {});
-            }
+        // 2. Sadece #kayıt kanalını kayıtsızlara açıp Üye rolüne kapatır
+        const kayitKanali = guild.channels.cache.get(AYARLAR.kayitKanalID);
+        if (kayitKanali) {
+            await kayitKanali.permissionOverwrites.set([
+                { id: guild.roles.everyone.id, allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages] },
+                { id: uyeRol.id, deny: [PermissionsBitField.Flags.ViewChannel] }
+            ]).catch(() => {});
         }
-        console.log(`${guild.name} için tüm kanal izinleri Üye rolüne açıldı!`);
+
+        console.log(`${guild.name} için Üye rolüne tüm kanallar açıldı!`);
     } catch (err) {
         console.log('İzin ayarlama hatası:', err.message);
     }
 }
+
 
 // SLASH (/) KOMUTLARINI TANIMLAMA
 const slashKomutlari = [
