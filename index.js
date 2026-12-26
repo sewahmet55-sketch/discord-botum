@@ -505,4 +505,6 @@ function yardimButonDinleyici(mesaj, yazarId) {
 
 require('./ticket.js')(client);
 require('./ozellikler.js')(client);
+require('./ticket.js')(client);
+require('./stajyer.js')(client);
 client.login(TOKEN);
