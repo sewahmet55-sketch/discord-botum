@@ -149,7 +149,7 @@ client.on('messageCreate', async (message) => {
             message.reply('❌ Kayıt sırasında hata oluştu. Botun rolünün üye rolünden yukarıda olduğundan emin olun.');
         }
     }
-h    else if (command === 'sıralama' || command === 'top') {
+   else if (command === 'sıralama' || command === 'top') {
         const topMesaj = [...mesajVerisi.entries()]
             .sort((a, b) => b[1] - a[1])
             .slice(0, 5)
