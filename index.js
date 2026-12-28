@@ -507,4 +507,5 @@ require('./ticket.js')(client);
 require('./ozellikler.js')(client);
 require('./ticket.js')(client);
 require('./stajyer.js')(client);
+require('./ozeloda.js')(client);
 client.login(TOKEN);
