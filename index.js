@@ -36,13 +36,13 @@ const PREFIX = '!';
 const TOKEN = process.env.TOKEN;
 
 const AYARLAR = {
-    kayitKanalID: 'KAYIT_KANAL_ID',
-    genelSohbetID: 'GENEL_SOHBET_ID',
-    kayitsizRolID: 'KAYITSIZ_ROL_ID',
-    uyeRolID: 'UYE_ROL_ID',
-    yetkiliAlimRolID: 'YETKILI_ALIM_ROL_ID',
-    sunucuTagi: 'TAGINIZ',
-    durumMetni: 'discord.gg/sunucunuz',
+    kayitKanalID: '',
+    genelSohbetID: '1587150235333955726',
+    kayitsizRolID: '',
+    uyeRolID: '',
+    yetkiliAlimRolID: '1587193309640786030',
+    sunucuTagi: 'TROY',
+    durumMetni: 'discord.gg/troy',
     bannerGif: 'https://imgur.com',
     reklamEngel: true,
     kufurEngel: true
